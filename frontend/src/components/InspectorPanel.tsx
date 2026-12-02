@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import {
-  AlertTriangle,
   Check,
-  Link2,
+  LinkSimple,
   Plus,
-  Trash2,
+  Trash,
+  Warning,
   X,
-} from "lucide-react";
+} from "@/components/Icons";
 
 import {
   ArchComponent,
@@ -142,7 +142,7 @@ export function InspectorPanel({
             <span className="text-[12px] text-steel">Confidence</span>
             <div className="flex items-center gap-2">
               <span
-                className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium ${
+                className={`rounded-[5px] px-2 py-0.5 font-mono text-[11px] font-medium ${
                   needsReview
                     ? "bg-[#fff7ed] text-tangerine"
                     : "bg-soft-mint text-vivid-green"
@@ -156,9 +156,9 @@ export function InspectorPanel({
                   onClick={() =>
                     onUpdateComponent(selectedComponent.id, { confidence: 1.0 })
                   }
-                  className="inline-flex items-center gap-1 rounded-[6px] border border-ash bg-canvas-white px-2 py-0.5 text-[11px] font-medium text-charcoal hover:bg-muted-alt"
+                  className="inline-flex items-center gap-1 rounded-[5px] border border-ash bg-canvas-white px-2 py-0.5 text-[11px] font-medium text-charcoal hover:bg-muted-alt"
                 >
-                  <Check className="h-3 w-3 text-vivid-green" />
+                  <Check className="h-3 w-3 text-vivid-green" weight="bold" />
                   Approve
                 </button>
               )}
@@ -239,7 +239,7 @@ export function InspectorPanel({
               onClick={() => onDeleteComponent(selectedComponent.id)}
               className="inline-flex w-full items-center justify-center gap-1.5 rounded-[8px] border border-tangerine/40 bg-canvas-white px-3 py-2 text-[13px] font-medium text-tangerine hover:bg-[#fff7ed]"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash className="h-3.5 w-3.5" />
               Delete Component
             </button>
           </div>
@@ -278,7 +278,7 @@ export function InspectorPanel({
             <span className="text-[12px] text-steel">Confidence</span>
             <div className="flex items-center gap-2">
               <span
-                className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium ${
+                className={`rounded-[5px] px-2 py-0.5 font-mono text-[11px] font-medium ${
                   needsReview
                     ? "bg-[#fff7ed] text-tangerine"
                     : "bg-soft-mint text-vivid-green"
@@ -292,9 +292,9 @@ export function InspectorPanel({
                   onClick={() =>
                     onUpdateConnection(selectedConnection.id, { confidence: 1.0 })
                   }
-                  className="inline-flex items-center gap-1 rounded-[6px] border border-ash bg-canvas-white px-2 py-0.5 text-[11px] font-medium text-charcoal hover:bg-muted-alt"
+                  className="inline-flex items-center gap-1 rounded-[5px] border border-ash bg-canvas-white px-2 py-0.5 text-[11px] font-medium text-charcoal hover:bg-muted-alt"
                 >
-                  <Check className="h-3 w-3 text-vivid-green" />
+                  <Check className="h-3 w-3 text-vivid-green" weight="bold" />
                   Approve
                 </button>
               )}
@@ -415,7 +415,7 @@ export function InspectorPanel({
               onClick={() => onDeleteConnection(selectedConnection.id)}
               className="inline-flex w-full items-center justify-center gap-1.5 rounded-[8px] border border-tangerine/40 bg-canvas-white px-3 py-2 text-[13px] font-medium text-tangerine hover:bg-[#fff7ed]"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash className="h-3.5 w-3.5" />
               Delete Connection
             </button>
           </div>
@@ -457,7 +457,7 @@ export function InspectorPanel({
           }}
           className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[8px] border border-ash bg-canvas-white px-3 py-2 text-[12px] font-medium text-charcoal hover:bg-paper-mist disabled:opacity-40"
         >
-          <Link2 className="h-3.5 w-3.5 text-electric-blue" />
+          <LinkSimple className="h-3.5 w-3.5 text-electric-blue" />
           Add Connection
         </button>
       </div>
@@ -595,7 +595,7 @@ export function InspectorPanel({
       {warnings.length > 0 && (
         <div className="mt-4 rounded-[12px] border border-ash bg-paper-mist p-3">
           <div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-charcoal">
-            <AlertTriangle className="h-3.5 w-3.5 text-tangerine" />
+            <Warning className="h-3.5 w-3.5 text-tangerine" weight="duotone" />
             Analysis Notices
           </div>
           <ul className="space-y-1 text-[12px] text-steel">
@@ -671,7 +671,7 @@ export function InspectorPanel({
                   </div>
                 </div>
                 <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${meta.pillBgClass} ${meta.pillTextClass}`}
+                  className={`shrink-0 rounded-[5px] px-2 py-0.5 text-[10px] font-medium ${meta.pillBgClass} ${meta.pillTextClass}`}
                 >
                   {meta.label}
                 </span>

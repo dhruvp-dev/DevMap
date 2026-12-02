@@ -195,8 +195,8 @@ export function ArchitectureGraph({
         />
       </ReactFlow>
 
-      {/* Compact legend pill */}
-      <div className="pointer-events-none absolute left-4 top-4 flex flex-wrap items-center gap-3 rounded-full border border-ash bg-canvas-white/95 px-3.5 py-1.5 text-[11px] text-steel backdrop-blur-xs">
+      {/* Compact legend tag */}
+      <div className="pointer-events-none absolute left-4 top-4 flex flex-wrap items-center gap-3 rounded-[6px] border border-ash bg-canvas-white/95 px-3 py-1.5 text-[11px] text-steel backdrop-blur-xs">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-[2px] w-4 bg-graphite" />
           Detected

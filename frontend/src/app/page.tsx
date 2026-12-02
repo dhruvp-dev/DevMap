@@ -2,13 +2,13 @@
 
 import { useCallback, useMemo, useState } from "react";
 import {
-  ArrowLeftRight,
-  ArrowUpDown,
-  Code2,
-  Download,
-  RotateCcw,
-  Upload,
-} from "lucide-react";
+  ArrowCounterClockwise,
+  ArrowsDownUp,
+  ArrowsLeftRight,
+  Code,
+  DownloadSimple,
+  UploadSimple,
+} from "@/components/Icons";
 
 import { ArchitectureGraph } from "@/components/ArchitectureGraph";
 import { InspectorPanel } from "@/components/InspectorPanel";
@@ -273,7 +273,7 @@ export default function HomePage() {
               DevMap
             </span>
           </div>
-          <span className="hidden rounded-full border border-ash bg-paper-mist px-2 py-0.5 font-mono text-[11px] text-steel sm:inline-block">
+          <span className="hidden rounded-[5px] border border-ash bg-paper-mist px-1.5 py-0.5 font-mono text-[11px] text-steel sm:inline-block">
             MVP
           </span>
 
@@ -297,14 +297,14 @@ export default function HomePage() {
         {model ? (
           <div className="flex items-center gap-2">
             <div className="hidden items-center gap-1.5 lg:flex">
-              <span className="rounded-full border border-ash bg-canvas-white px-2.5 py-1 font-mono text-[11px] text-graphite">
+              <span className="rounded-[5px] border border-ash bg-canvas-white px-2 py-1 font-mono text-[11px] text-graphite">
                 {model.components.length} nodes
               </span>
-              <span className="rounded-full border border-ash bg-canvas-white px-2.5 py-1 font-mono text-[11px] text-graphite">
+              <span className="rounded-[5px] border border-ash bg-canvas-white px-2 py-1 font-mono text-[11px] text-graphite">
                 {model.connections.length} edges
               </span>
               {reviewCount > 0 && (
-                <span className="rounded-full bg-[#fff7ed] px-2.5 py-1 font-mono text-[11px] font-medium text-tangerine">
+                <span className="rounded-[5px] bg-[#fff7ed] px-2 py-1 font-mono text-[11px] font-medium text-tangerine">
                   {reviewCount} to review
                 </span>
               )}
@@ -316,12 +316,12 @@ export default function HomePage() {
                 setLayoutDirection((d) => (d === "LR" ? "TB" : "LR"));
               }}
               title="Toggle graph layout direction"
-              className="inline-flex items-center gap-1.5 rounded-[8px] border border-ash bg-canvas-white px-3 py-1.5 text-[12px] font-medium text-charcoal hover:bg-paper-mist"
+              className="inline-flex items-center gap-1.5 rounded-[7px] border border-ash bg-canvas-white px-3 py-1.5 text-[12px] font-medium text-charcoal hover:bg-paper-mist"
             >
               {layoutDirection === "LR" ? (
-                <ArrowLeftRight className="h-3.5 w-3.5 text-steel" />
+                <ArrowsLeftRight className="h-3.5 w-3.5 text-steel" />
               ) : (
-                <ArrowUpDown className="h-3.5 w-3.5 text-steel" />
+                <ArrowsDownUp className="h-3.5 w-3.5 text-steel" />
               )}
               <span className="hidden sm:inline">{layoutDirection}</span>
             </button>
@@ -331,9 +331,9 @@ export default function HomePage() {
                 type="button"
                 onClick={() => loadModel(structuredClone(initialModel))}
                 title="Reset to original AI extraction"
-                className="inline-flex items-center gap-1.5 rounded-[8px] border border-ash bg-canvas-white px-3 py-1.5 text-[12px] font-medium text-charcoal hover:bg-paper-mist"
+                className="inline-flex items-center gap-1.5 rounded-[7px] border border-ash bg-canvas-white px-3 py-1.5 text-[12px] font-medium text-charcoal hover:bg-paper-mist"
               >
-                <RotateCcw className="h-3.5 w-3.5 text-steel" />
+                <ArrowCounterClockwise className="h-3.5 w-3.5 text-steel" />
                 <span className="hidden md:inline">Reset</span>
               </button>
             )}
@@ -341,9 +341,9 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setShowJsonModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-[8px] border border-ash bg-canvas-white px-3 py-1.5 text-[12px] font-medium text-charcoal hover:bg-paper-mist"
+              className="inline-flex items-center gap-1.5 rounded-[7px] border border-ash bg-canvas-white px-3 py-1.5 text-[12px] font-medium text-charcoal hover:bg-paper-mist"
             >
-              <Code2 className="h-3.5 w-3.5 text-steel" />
+              <Code className="h-3.5 w-3.5 text-steel" />
               <span className="hidden sm:inline">JSON</span>
             </button>
 
@@ -353,18 +353,18 @@ export default function HomePage() {
                 setModel(null);
                 setErrorMessage(null);
               }}
-              className="inline-flex items-center gap-1.5 rounded-[8px] border border-ash bg-canvas-white px-3 py-1.5 text-[12px] font-medium text-charcoal hover:bg-paper-mist"
+              className="inline-flex items-center gap-1.5 rounded-[7px] border border-ash bg-canvas-white px-3 py-1.5 text-[12px] font-medium text-charcoal hover:bg-paper-mist"
             >
-              <Upload className="h-3.5 w-3.5 text-steel" />
+              <UploadSimple className="h-3.5 w-3.5 text-steel" />
               <span className="hidden sm:inline">New</span>
             </button>
 
             <button
               type="button"
               onClick={() => downloadArchitectureJson(model, hasManualEdits)}
-              className="inline-flex items-center gap-1.5 rounded-[8px] bg-primary-action-fill px-3.5 py-1.5 text-[12px] font-medium text-canvas-white hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-[7px] bg-primary-action-fill px-3.5 py-1.5 text-[12px] font-medium text-canvas-white hover:opacity-90"
             >
-              <Download className="h-3.5 w-3.5" />
+              <DownloadSimple className="h-3.5 w-3.5" />
               Export JSON
             </button>
           </div>

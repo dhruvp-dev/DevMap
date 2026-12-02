@@ -54,7 +54,8 @@ export function buildFlowEdge(
       fontSize: 11,
       fontWeight: 500,
       fill: isInferred ? "#525252" : "#171717",
-      fontFamily: "var(--font-geist-mono), monospace",
+      fontFamily: "var(--font-jetbrains-mono), monospace",
+      letterSpacing: "-0.025em",
     },
     labelBgStyle: {
       fill: isLowConfidence ? "#fff7ed" : "#ffffff",
@@ -63,7 +64,7 @@ export function buildFlowEdge(
       strokeWidth: 1,
     },
     labelBgPadding: [6, 3] as [number, number],
-    labelBgBorderRadius: 9999,
+    labelBgBorderRadius: 5,
   };
 }
 

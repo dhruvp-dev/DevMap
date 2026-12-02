@@ -2,15 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  AlertCircle,
   ArrowRight,
-  CheckCircle2,
-  FileText,
-  GitBranch,
-  Loader2,
-  Sparkles,
-  Upload,
-} from "lucide-react";
+  CircleNotch,
+  FilePdf,
+  UploadSimple,
+  WarningCircle,
+} from "@/components/Icons";
 
 const ACCEPTED_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".pdf"]);
 const MAX_SIZE_BYTES = 10 * 1024 * 1024;
@@ -95,22 +92,6 @@ export function UploadDropzone({
   return (
     <div className="bg-blueprint-dots flex min-h-[calc(100vh-57px)] flex-col items-center justify-center px-6 py-12">
       <div className="w-full max-w-[780px] text-center">
-        {/* Floating editorial feature pills (Dub signature) */}
-        <div className="mb-6 flex flex-wrap items-center justify-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-ash bg-canvas-white px-3.5 py-1.5 text-[13px] font-medium text-charcoal">
-            <Sparkles className="h-3.5 w-3.5 text-tangerine" />
-            Multimodal Vision Extraction
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-ash bg-canvas-white px-3.5 py-1.5 text-[13px] font-medium text-charcoal">
-            <CheckCircle2 className="h-3.5 w-3.5 text-vivid-green" />
-            Pydantic Schema Validated
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-ash bg-canvas-white px-3.5 py-1.5 text-[13px] font-medium text-charcoal">
-            <GitBranch className="h-3.5 w-3.5 text-lavender" />
-            Interactive Graph &amp; JSON Export
-          </span>
-        </div>
-
         <h1 className="mx-auto max-w-[640px] font-display text-[36px] font-medium leading-[1.08] tracking-[-0.02em] text-charcoal sm:text-[44px]">
           Turn static diagrams into structured architecture models.
         </h1>
@@ -160,8 +141,8 @@ export function UploadDropzone({
                     className="max-h-48 rounded-[8px] border border-ash bg-canvas-white object-contain p-1"
                   />
                 ) : (
-                  <div className="flex h-16 w-16 items-center justify-center rounded-[12px] border border-ash bg-canvas-white">
-                    <FileText className="h-7 w-7 text-electric-blue" />
+                  <div className="flex h-16 w-16 items-center justify-center rounded-[10px] border border-ash bg-canvas-white">
+                    <FilePdf className="h-7 w-7 text-electric-blue" weight="duotone" />
                   </div>
                 )}
                 <div className="text-center">
@@ -176,7 +157,7 @@ export function UploadDropzone({
             ) : (
               <>
                 <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-[10px] border border-ash bg-canvas-white">
-                  <Upload className="h-5 w-5 text-electric-blue" />
+                  <UploadSimple className="h-5 w-5 text-electric-blue" weight="duotone" />
                 </div>
                 <p className="text-[14px] font-medium text-charcoal">
                   Drop your architecture diagram here, or{" "}
@@ -193,7 +174,7 @@ export function UploadDropzone({
 
           {activeError && (
             <div className="mt-4 flex items-start gap-2.5 rounded-[8px] border border-tangerine/40 bg-[#fff7ed] px-3.5 py-2.5 text-[13px] text-charcoal">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-tangerine" />
+              <WarningCircle className="mt-0.5 h-4 w-4 shrink-0 text-tangerine" weight="duotone" />
               <span>{activeError}</span>
             </div>
           )}
@@ -201,7 +182,7 @@ export function UploadDropzone({
           {isAnalyzing && (
             <div className="mt-4 flex items-center justify-between rounded-[8px] border border-ash bg-paper-mist px-3.5 py-2.5 text-[13px] text-charcoal">
               <div className="flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin text-electric-blue" />
+                <CircleNotch className="h-4 w-4 animate-spin text-electric-blue" />
                 <span className="font-medium">{stageLabel}</span>
               </div>
               <span className="font-mono text-[11px] text-fog">
@@ -228,7 +209,7 @@ export function UploadDropzone({
             >
               {isAnalyzing ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <CircleNotch className="h-4 w-4 animate-spin" />
                   Analyzing...
                 </>
               ) : (
