@@ -7,8 +7,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import Settings, get_settings
-from app.models.architecture import AnalyzeResponse
+from app.models.architecture import AnalyzeResponse, ChatRequest, ChatResponse
+from app.services.chat_assistant import (
+    ChatModelCaller,
+    ChatValidationError,
+    GeminiChatCaller,
+    run_architecture_chat,
+)
 from app.services.file_validator import FileValidationError, validate_uploaded_file
+from app.services.gemini_client import GeminiRequestError
 from app.services.preprocessor import ImageProcessingError, preprocess_diagram
 from app.services.vision_analyzer import (
     ExtractionValidationError,
@@ -19,6 +26,7 @@ from app.services.vision_analyzer import (
 )
 
 VisionCallerFactory = Callable[[Settings], VisionModelCaller]
+ChatCallerFactory = Callable[[Settings], ChatModelCaller]
 
 
 def get_vision_caller_factory() -> VisionCallerFactory:
@@ -26,6 +34,19 @@ def get_vision_caller_factory() -> VisionCallerFactory:
 
     def _factory(settings: Settings) -> VisionModelCaller:
         return GeminiVisionCaller(
+            api_key=settings.gemini_api_key,
+            model_name=settings.gemini_model,
+            fallback_model=settings.gemini_fallback_model,
+        )
+
+    return _factory
+
+
+def get_chat_caller_factory() -> ChatCallerFactory:
+    """Provide the default GeminiChatCaller factory (overridable in tests)."""
+
+    def _factory(settings: Settings) -> ChatModelCaller:
+        return GeminiChatCaller(
             api_key=settings.gemini_api_key,
             model_name=settings.gemini_model,
             fallback_model=settings.gemini_fallback_model,
@@ -90,7 +111,7 @@ async def analyze_architecture(
             status_code=400,
             content=AnalyzeResponse(success=False, error=str(exc)).model_dump(mode="json"),
         )
-    except (VisionAPIError, ExtractionValidationError) as exc:
+    except (GeminiRequestError, VisionAPIError, ExtractionValidationError) as exc:
         return JSONResponse(
             status_code=exc.status_code,
             content=AnalyzeResponse(success=False, error=exc.message).model_dump(mode="json"),
@@ -101,5 +122,38 @@ async def analyze_architecture(
             content=AnalyzeResponse(
                 success=False,
                 error=f"Unexpected server error during analysis: {exc}",
+            ).model_dump(mode="json"),
+        )
+
+
+@app.post("/api/chat", response_model=ChatResponse)
+def chat_with_architecture(
+    payload: ChatRequest,
+    settings: Settings = Depends(get_settings),
+    caller_factory: ChatCallerFactory = Depends(get_chat_caller_factory),
+) -> JSONResponse:
+    """Discuss the current architecture and optionally propose graph additions."""
+    try:
+        caller = caller_factory(settings)
+        result = run_architecture_chat(request=payload, settings=settings, caller=caller)
+        return JSONResponse(
+            status_code=200,
+            content=ChatResponse(
+                success=True,
+                reply=result.reply,
+                suggestion=result.suggestion,
+            ).model_dump(mode="json"),
+        )
+    except (GeminiRequestError, ChatValidationError) as exc:
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=ChatResponse(success=False, error=exc.message).model_dump(mode="json"),
+        )
+    except Exception as exc:
+        return JSONResponse(
+            status_code=500,
+            content=ChatResponse(
+                success=False,
+                error=f"Unexpected server error during chat: {exc}",
             ).model_dump(mode="json"),
         )

@@ -4,7 +4,6 @@ import json
 import re
 from typing import Protocol
 
-from google import genai
 from google.genai import types
 from pydantic import ValidationError
 
@@ -20,16 +19,12 @@ from app.prompts.architecture_prompt import (
     USER_ANALYSIS_PROMPT,
     build_repair_prompt,
 )
+from app.services.gemini_client import GeminiRequestError, GeminiStructuredClient
 from app.services.preprocessor import PreprocessedImage
 
 
-class VisionAPIError(Exception):
+class VisionAPIError(GeminiRequestError):
     """Raised when the upstream Gemini API fails or is unconfigured."""
-
-    def __init__(self, message: str, status_code: int = 502) -> None:
-        super().__init__(message)
-        self.message = message
-        self.status_code = status_code
 
 
 class ExtractionValidationError(Exception):
@@ -50,7 +45,7 @@ class VisionModelCaller(Protocol):
 
 
 class GeminiVisionCaller:
-    """Default VisionModelCaller backed by the official google-genai SDK."""
+    """Default VisionModelCaller backed by GeminiStructuredClient."""
 
     def __init__(
         self,
@@ -58,57 +53,26 @@ class GeminiVisionCaller:
         model_name: str,
         fallback_model: str | None = None,
     ) -> None:
-        if not api_key or api_key == "your_api_key_here":
-            raise VisionAPIError(
-                "GEMINI_API_KEY is not configured on the backend.",
-                status_code=503,
-            )
-        self._client = genai.Client(
+        self._client = GeminiStructuredClient(
             api_key=api_key,
-            http_options=types.HttpOptions(timeout=45_000),
+            model_name=model_name,
+            fallback_model=fallback_model,
         )
-        self._model_name = model_name
-        self._fallback_model = fallback_model
-        self.active_model = model_name
 
-    def _call_model(self, model_name: str, png_bytes: bytes, prompt: str) -> str:
-        response = self._client.models.generate_content(
-            model=model_name,
+    @property
+    def active_model(self) -> str:
+        return self._client.active_model
+
+    def generate(self, png_bytes: bytes, prompt: str) -> str:
+        return self._client.generate_json(
             contents=[
                 types.Part.from_bytes(data=png_bytes, mime_type="image/png"),
                 prompt,
             ],
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_INSTRUCTION,
-                response_mime_type="application/json",
-                response_schema=ExtractionPayload,
-                temperature=0.1,
-            ),
+            system_instruction=SYSTEM_INSTRUCTION,
+            response_schema=ExtractionPayload,
+            temperature=0.1,
         )
-        text = getattr(response, "text", None)
-        if not text:
-            raise VisionAPIError("Gemini Vision API returned an empty response.", status_code=502)
-        return text
-
-    def generate(self, png_bytes: bytes, prompt: str) -> str:
-        try:
-            self.active_model = self._model_name
-            return self._call_model(self._model_name, png_bytes, prompt)
-        except VisionAPIError:
-            raise
-        except Exception as exc:
-            msg = str(exc)
-            transient = any(code in msg for code in ("503", "504", "UNAVAILABLE", "DEADLINE_EXCEEDED"))
-            if transient and self._fallback_model and self._fallback_model != self._model_name:
-                try:
-                    self.active_model = self._fallback_model
-                    return self._call_model(self._fallback_model, png_bytes, prompt)
-                except Exception as fallback_exc:
-                    raise VisionAPIError(
-                        f"Gemini Vision API call failed on primary and fallback models: {fallback_exc}",
-                        status_code=502,
-                    ) from fallback_exc
-            raise VisionAPIError(f"Gemini Vision API call failed: {exc}", status_code=502) from exc
 
 
 def _strip_json_fences(raw_text: str) -> str:

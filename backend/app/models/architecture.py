@@ -1,7 +1,7 @@
 """Pydantic data models for extracted software architectures."""
 
 from enum import Enum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -123,4 +123,43 @@ class AnalyzeResponse(BaseModel):
 
     success: bool
     data: ArchitectureModel | None = None
+    error: str | None = None
+
+
+class ChatHistoryItem(BaseModel):
+    """Single turn of conversation context sent to the architecture assistant."""
+
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=4000)
+
+
+class ChatSuggestionPatch(BaseModel):
+    """Structured graph additions suggested by the AI assistant."""
+
+    summary: str = Field(..., min_length=1)
+    add_components: list[Component] = Field(default_factory=list)
+    add_connections: list[Connection] = Field(default_factory=list)
+
+
+class ChatModelPayload(BaseModel):
+    """Structured JSON schema expected from Gemini for /api/chat."""
+
+    reply: str = Field(..., min_length=1)
+    suggestion: ChatSuggestionPatch | None = None
+
+
+class ChatRequest(BaseModel):
+    """Request payload for POST /api/chat."""
+
+    message: str = Field(..., min_length=1, max_length=2000)
+    architecture: ExtractionPayload
+    history: list[ChatHistoryItem] = Field(default_factory=list)
+
+
+class ChatResponse(BaseModel):
+    """API response envelope for POST /api/chat."""
+
+    success: bool
+    reply: str | None = None
+    suggestion: ChatSuggestionPatch | None = None
     error: str | None = None
