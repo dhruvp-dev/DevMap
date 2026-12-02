@@ -5,12 +5,15 @@ import {
   ArrowCounterClockwise,
   ArrowsDownUp,
   ArrowsLeftRight,
+  ChatCircleText,
   Code,
   DownloadSimple,
+  SlidersHorizontal,
   UploadSimple,
 } from "@/components/Icons";
 
 import { ArchitectureGraph } from "@/components/ArchitectureGraph";
+import { ChatPanel } from "@/components/ChatPanel";
 import { InspectorPanel } from "@/components/InspectorPanel";
 import { JsonPreviewModal } from "@/components/JsonPreviewModal";
 import { UploadDropzone } from "@/components/UploadDropzone";
@@ -22,6 +25,7 @@ import {
   ArchComponent,
   ArchConnection,
   ArchitectureModel,
+  ChatSuggestionPatch,
   ConnectionStatus,
   LOW_CONFIDENCE_THRESHOLD,
 } from "@/types/architecture";
@@ -49,6 +53,7 @@ export default function HomePage() {
   const [layoutDirection, setLayoutDirection] = useState<LayoutDirection>("LR");
   const [layoutVersion, setLayoutVersion] = useState(0);
   const [showJsonModal, setShowJsonModal] = useState(false);
+  const [rightTab, setRightTab] = useState<"inspector" | "chat">("inspector");
 
   const loadModel = useCallback((loaded: ArchitectureModel) => {
     setModel(loaded);
@@ -239,6 +244,61 @@ export default function HomePage() {
     [handleAddConnection]
   );
 
+  const handleApplyChatSuggestion = useCallback(
+    (suggestion: ChatSuggestionPatch) => {
+      setModel((prev) => {
+        if (!prev) return prev;
+
+        const usedCompIds = new Set(prev.components.map((c) => c.id));
+        const idRemap = new Map<string, string>();
+        const newComponents: ArchComponent[] = [];
+
+        for (const comp of suggestion.add_components) {
+          const nextId = usedCompIds.has(comp.id)
+            ? nextSequentialId("component", Array.from(usedCompIds))
+            : comp.id;
+          usedCompIds.add(nextId);
+          idRemap.set(comp.id, nextId);
+          newComponents.push({ ...comp, id: nextId });
+        }
+
+        const usedConnIds = new Set(prev.connections.map((e) => e.id));
+        const newConnections: ArchConnection[] = [];
+
+        for (const conn of suggestion.add_connections) {
+          const source = idRemap.get(conn.source) ?? conn.source;
+          const target = idRemap.get(conn.target) ?? conn.target;
+          if (
+            !usedCompIds.has(source) ||
+            !usedCompIds.has(target) ||
+            source === target
+          ) {
+            continue;
+          }
+          const nextConnId = usedConnIds.has(conn.id)
+            ? nextSequentialId("connection", Array.from(usedConnIds))
+            : conn.id;
+          usedConnIds.add(nextConnId);
+          newConnections.push({
+            ...conn,
+            id: nextConnId,
+            source,
+            target,
+          });
+        }
+
+        return {
+          ...prev,
+          components: [...prev.components, ...newComponents],
+          connections: [...prev.connections, ...newConnections],
+        };
+      });
+      setLayoutVersion((v) => v + 1);
+      setHasManualEdits(true);
+    },
+    []
+  );
+
   const selectedComponent = useMemo(
     () => model?.components.find((c) => c.id === selectedComponentId) ?? null,
     [model, selectedComponentId]
@@ -400,8 +460,14 @@ export default function HomePage() {
                 layoutVersion={layoutVersion}
                 selectedComponentId={selectedComponentId}
                 selectedConnectionId={selectedConnectionId}
-                onSelectComponent={setSelectedComponentId}
-                onSelectConnection={setSelectedConnectionId}
+                onSelectComponent={(id) => {
+                  setSelectedComponentId(id);
+                  if (id) setRightTab("inspector");
+                }}
+                onSelectConnection={(id) => {
+                  setSelectedConnectionId(id);
+                  if (id) setRightTab("inspector");
+                }}
                 onCreateConnection={handleCanvasConnect}
                 onDeleteComponent={handleDeleteComponent}
                 onDeleteConnection={handleDeleteConnection}
@@ -409,21 +475,57 @@ export default function HomePage() {
             )}
           </div>
 
-          <InspectorPanel
-            components={model.components}
-            connections={model.connections}
-            warnings={model.metadata.warnings ?? []}
-            selectedComponent={selectedComponent}
-            selectedConnection={selectedConnection}
-            onSelectComponent={setSelectedComponentId}
-            onSelectConnection={setSelectedConnectionId}
-            onUpdateComponent={handleUpdateComponent}
-            onDeleteComponent={handleDeleteComponent}
-            onAddComponent={handleAddComponent}
-            onUpdateConnection={handleUpdateConnection}
-            onDeleteConnection={handleDeleteConnection}
-            onAddConnection={handleAddConnection}
-          />
+          <aside className="flex h-full w-full flex-col border-l border-ash bg-canvas-white md:w-[360px]">
+            <div className="flex shrink-0 items-center gap-1 border-b border-ash bg-muted-alt p-1.5">
+              <button
+                type="button"
+                onClick={() => setRightTab("inspector")}
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-[6px] px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                  rightTab === "inspector"
+                    ? "border border-ash bg-canvas-white text-charcoal"
+                    : "text-steel hover:text-charcoal"
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                Inspector
+              </button>
+              <button
+                type="button"
+                onClick={() => setRightTab("chat")}
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-[6px] px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                  rightTab === "chat"
+                    ? "border border-ash bg-canvas-white text-charcoal"
+                    : "text-steel hover:text-charcoal"
+                }`}
+              >
+                <ChatCircleText className="h-3.5 w-3.5 text-electric-blue" weight="duotone" />
+                AI Chat
+              </button>
+            </div>
+
+            {rightTab === "inspector" ? (
+              <InspectorPanel
+                components={model.components}
+                connections={model.connections}
+                warnings={model.metadata.warnings ?? []}
+                selectedComponent={selectedComponent}
+                selectedConnection={selectedConnection}
+                onSelectComponent={setSelectedComponentId}
+                onSelectConnection={setSelectedConnectionId}
+                onUpdateComponent={handleUpdateComponent}
+                onDeleteComponent={handleDeleteComponent}
+                onAddComponent={handleAddComponent}
+                onUpdateConnection={handleUpdateConnection}
+                onDeleteConnection={handleDeleteConnection}
+                onAddConnection={handleAddConnection}
+              />
+            ) : (
+              <ChatPanel
+                model={model}
+                onApplySuggestion={handleApplyChatSuggestion}
+              />
+            )}
+          </aside>
         </main>
       ) : (
         <UploadDropzone

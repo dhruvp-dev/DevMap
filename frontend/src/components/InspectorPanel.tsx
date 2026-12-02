@@ -117,7 +117,7 @@ export function InspectorPanel({
     const needsReview = selectedComponent.confidence < LOW_CONFIDENCE_THRESHOLD;
 
     return (
-      <aside className="flex h-full w-full flex-col overflow-y-auto border-l border-ash bg-canvas-white p-4 md:w-[350px]">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-canvas-white p-4">
         <div className="flex items-center justify-between border-b border-ash pb-3">
           <div>
             <span className="font-mono text-[11px] text-fog">
@@ -244,7 +244,7 @@ export function InspectorPanel({
             </button>
           </div>
         </div>
-      </aside>
+      </div>
     );
   }
 
@@ -253,7 +253,7 @@ export function InspectorPanel({
     const needsReview = selectedConnection.confidence < LOW_CONFIDENCE_THRESHOLD;
 
     return (
-      <aside className="flex h-full w-full flex-col overflow-y-auto border-l border-ash bg-canvas-white p-4 md:w-[350px]">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-canvas-white p-4">
         <div className="flex items-center justify-between border-b border-ash pb-3">
           <div>
             <span className="font-mono text-[11px] text-fog">
@@ -420,12 +420,12 @@ export function InspectorPanel({
             </button>
           </div>
         </div>
-      </aside>
+      </div>
     );
   }
 
   return (
-    <aside className="flex h-full w-full flex-col overflow-y-auto border-l border-ash bg-canvas-white p-4 md:w-[350px]">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-canvas-white p-4">
       <div className="border-b border-ash pb-3">
         <h2 className="text-[15px] font-semibold text-charcoal">
           Model Inspector
@@ -680,6 +680,6 @@ export function InspectorPanel({
           })}
         </div>
       </div>
-    </aside>
+    </div>
   );
 }

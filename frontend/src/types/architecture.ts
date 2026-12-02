@@ -55,6 +55,24 @@ export interface AnalyzeResponse {
   error?: string | null;
 }
 
+export interface ChatHistoryItem {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatSuggestionPatch {
+  summary: string;
+  add_components: ArchComponent[];
+  add_connections: ArchConnection[];
+}
+
+export interface ChatResponse {
+  success: boolean;
+  reply?: string | null;
+  suggestion?: ChatSuggestionPatch | null;
+  error?: string | null;
+}
+
 export interface CategoryMeta {
   label: string;
   accentHex: string;
