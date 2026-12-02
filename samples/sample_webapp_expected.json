@@ -1,0 +1,141 @@
+{
+  "architecture_name": "Sample E-Commerce Architecture",
+  "components": [
+    {
+      "id": "component_1",
+      "name": "Web Frontend",
+      "type": "frontend",
+      "technology": "Next.js",
+      "description": "Browser client UI",
+      "confidence": 0.95
+    },
+    {
+      "id": "component_2",
+      "name": "API Gateway",
+      "type": "api_gateway",
+      "technology": "Kong",
+      "description": "Routes incoming requests",
+      "confidence": 0.93
+    },
+    {
+      "id": "component_3",
+      "name": "Auth Service",
+      "type": "authentication_service",
+      "technology": "Auth0",
+      "description": "Validates JWT authentication",
+      "confidence": 0.92
+    },
+    {
+      "id": "component_4",
+      "name": "Order API",
+      "type": "backend",
+      "technology": "FastAPI",
+      "description": "Core backend service handling orders",
+      "confidence": 0.94
+    },
+    {
+      "id": "component_5",
+      "name": "Cache",
+      "type": "cache",
+      "technology": "Redis",
+      "description": "Low-latency in-memory cache",
+      "confidence": 0.91
+    },
+    {
+      "id": "component_6",
+      "name": "Database",
+      "type": "database",
+      "technology": "PostgreSQL",
+      "description": "Primary relational database",
+      "confidence": 0.95
+    },
+    {
+      "id": "component_7",
+      "name": "Event Queue",
+      "type": "message_queue",
+      "technology": "RabbitMQ",
+      "description": "Asynchronous message broker",
+      "confidence": 0.90
+    },
+    {
+      "id": "component_8",
+      "name": "Worker",
+      "type": "worker",
+      "technology": "Celery",
+      "description": "Background job processor",
+      "confidence": 0.90
+    }
+  ],
+  "connections": [
+    {
+      "id": "connection_1",
+      "source": "component_1",
+      "target": "component_2",
+      "relationship": "https_request",
+      "description": "Frontend calls API Gateway over HTTPS",
+      "confidence": 0.94,
+      "evidence": "Labeled arrow HTTPS from Web Frontend to API Gateway",
+      "status": "detected"
+    },
+    {
+      "id": "connection_2",
+      "source": "component_2",
+      "target": "component_3",
+      "relationship": "jwt_verify",
+      "description": "API Gateway verifies JWT with Auth Service",
+      "confidence": 0.92,
+      "evidence": "Labeled arrow JWT Verify from API Gateway to Auth Service",
+      "status": "detected"
+    },
+    {
+      "id": "connection_3",
+      "source": "component_2",
+      "target": "component_4",
+      "relationship": "rest_proxy",
+      "description": "API Gateway forwards REST calls to Order API",
+      "confidence": 0.93,
+      "evidence": "Labeled arrow REST from API Gateway to Order API",
+      "status": "detected"
+    },
+    {
+      "id": "connection_4",
+      "source": "component_4",
+      "target": "component_5",
+      "relationship": "cache_read_write",
+      "description": "Order API reads and writes Redis cache",
+      "confidence": 0.91,
+      "evidence": "Labeled arrow Cache R/W from Order API to Cache",
+      "status": "detected"
+    },
+    {
+      "id": "connection_5",
+      "source": "component_4",
+      "target": "component_6",
+      "relationship": "sql_query",
+      "description": "Order API queries PostgreSQL database",
+      "confidence": 0.94,
+      "evidence": "Labeled arrow SQL from Order API to Database",
+      "status": "detected"
+    },
+    {
+      "id": "connection_6",
+      "source": "component_4",
+      "target": "component_7",
+      "relationship": "publish_event",
+      "description": "Order API publishes events to RabbitMQ",
+      "confidence": 0.90,
+      "evidence": "Labeled arrow Publish from Order API to Event Queue",
+      "status": "detected"
+    },
+    {
+      "id": "connection_7",
+      "source": "component_7",
+      "target": "component_8",
+      "relationship": "consume_job",
+      "description": "Worker consumes events from RabbitMQ",
+      "confidence": 0.90,
+      "evidence": "Labeled arrow Consume from Event Queue to Worker",
+      "status": "detected"
+    }
+  ]
+}
